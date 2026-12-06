@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Discover premium flats for sale and rent at Delight Residency Flat.">
+  <title>Delight Residency Flat | Find Your Dream Home</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="#" class="logo">DELIGHT <span>RESIDENCY</span></a>
+  <button id="menuToggle" aria-label="Toggle menu">☰</button>
+
+  <nav id="navigation">
+    <a href="#">Home</a>
+    <a href="#properties" data-category="Buy">Buy</a>
+    <a href="#properties" data-category="Rent">Rent</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <a href="#properties" class="gold-button nav-cta">Explore Flats ↗</a>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">A NEW ADDRESS. A NEW BEGINNING.</span>
+    <h1>Find Your<br><span>Dream Residence.</span></h1>
+    <p>Explore exceptional flats for sale and rent. Discover the space where your next chapter begins.</p>
+
+    <div class="search-panel">
+      <div class="field">
+        <label>PROPERTY CATEGORY</label>
+        <select id="category">
+          <option value="">Buy / Rent</option>
+          <option value="Buy">Buy</option>
+          <option value="Rent">Rent</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>LOCATION</label>
+        <input id="location" placeholder="City or locality">
+      </div>
+
+      <div class="field">
+        <label>MINIMUM PRICE</label>
+        <input id="minPrice" type="number" placeholder="Minimum">
+      </div>
+
+      <div class="field">
+        <label>MAXIMUM PRICE</label>
+        <input id="maxPrice" type="number" placeholder="Maximum">
+      </div>
+
+      <button id="searchBtn" class="gold-button">SEARCH ↗</button>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div><strong id="totalCount">0</strong><span>Listed Flats</span></div>
+  <div><strong>BUY</strong><span>Find Your Own Home</span></div>
+  <div><strong>RENT</strong><span>Find Your Space</span></div>
+</section>
+
+<section class="section" id="properties">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow dark">DISCOVER YOUR NEXT HOME</span>
+      <h2>Explore <span>Properties.</span></h2>
+      <p>Find a flat that matches your lifestyle and budget.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-filter="">All</button>
+      <button class="tab" data-filter="Buy">For Sale</button>
+      <button class="tab" data-filter="Rent">For Rent</button>
+    </div>
+  </div>
+
+  <p id="loading" class="loading">Loading properties...</p>
+  <div id="propertyList" class="property-grid"></div>
+
+  <div id="noProperties" class="empty hidden">
+    <h3>No properties found</h3>
+    <p>Try changing your search.</p>
+    <button id="resetBtn" class="gold-button">View All</button>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-visual">
+    <span>⌂</span>
+    <strong>DELIGHT RESIDENCY</strong>
+  </div>
+
+  <div>
+    <span class="eyebrow dark">WELCOME HOME</span>
+    <h2>A Better Place<br><span>To Begin.</span></h2>
+    <p>Explore available flats, compare your options and connect with our dealer for personal assistance.</p>
+
+    <div class="feature">
+      <b>01</b>
+      <div><strong>Find Your Flat</strong><p>Explore available properties for sale and rent.</p></div>
+    </div>
+    <div class="feature">
+      <b>02</b>
+      <div><strong>Know The Details</strong><p>Check prices, location and property information.</p></div>
+    </div>
+    <div class="feature">
+      <b>03</b>
+      <div><strong>Send An Enquiry</strong><p>Connect with our dealer through a simple form.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+  <h2>Let's Find Your<br><span>Perfect Flat.</span></h2>
+  <p>Ready to explore your next home?</p>
+  <a id="dealerContact" href="#" class="gold-button" target="_blank" rel="noopener">Contact Our Dealer ↗</a>
+</section>
+
+</main>
+
+<footer>
+  <a href="#" class="logo">DELIGHT <span>RESIDENCY</span></a>
+  <p>A new address. A new beginning.</p>
+  <small>© 2026 Delight Residency Flat. All Rights Reserved.</small>
+</footer>
+
+<div id="detailModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <button id="closeModal" class="close-button" aria-label="Close">×</button>
+    <div id="propertyDetails"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
