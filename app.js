@@ -270,6 +270,7 @@ function renderProperties() {
 }
 
 // Show complete property information
+
 function openDetails(p) {
 
   const fields = [
@@ -291,7 +292,10 @@ function openDetails(p) {
     ["Balcony", p.Balcony]
   ].filter(item => item[1] !== undefined && item[1] !== "");
 
+  const imageUrl = getImageUrl(p.ImageURL);
+
   document.getElementById("propertyDetails").innerHTML = `
+
     <span class="eyebrow dark">PROPERTY DETAILS</span>
 
     <h2 class="detail-title">
@@ -301,6 +305,16 @@ function openDetails(p) {
     <div class="detail-price">
       ${priceText(p.Price)}
     </div>
+
+    ${imageUrl ? `
+      <div class="detail-image">
+        <img
+          src="${safe(imageUrl)}"
+          alt="${safe(propertyTitle(p))}"
+          onerror="this.parentElement.style.display='none'"
+        >
+      </div>
+    ` : ""}
 
     <p class="property-location">
       ⌖ ${safe([p.Area,p.City].filter(Boolean).join(", "))}
