@@ -81,6 +81,7 @@ function priceText(value) {
   return value ? "₹ " + safe(value) : "Price on request";
 }
 
+// Convert price to number
 function numericPrice(value) {
   const number = Number(
     String(value || "").replace(/[₹,\s]/g, "")
@@ -89,7 +90,38 @@ function numericPrice(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-// Load all properties from Google Sheet
+// Convert image URL
+function getImageUrl(value) {
+  const url = String(value || "").trim();
+
+  if (!url) return "";
+
+  // Google Drive file link
+  let match = url.match(
+    /drive\.google\.com\/file\/d\/([^/?]+)/
+  );
+
+  // Google Drive open link
+  if (!match) {
+    match = url.match(
+      /drive\.google\.com\/open\?id=([^&]+)/
+    );
+  }
+
+  // Google Drive image URL
+  if (match) {
+    return "https://drive.google.com/uc?export=view&id=" + match[1];
+  }
+
+  // Direct HTTPS image URL
+  if (/^https:\/\//i.test(url)) {
+    return url;
+  }
+
+  return "";
+}
+
+// Load all properties
 async function loadProperties() {
   const loading = document.getElementById("loading");
 
@@ -131,8 +163,10 @@ function filteredProperties() {
       return false;
     }
 
-    if (category &&
-        String(p.Category).toLowerCase() !== category.toLowerCase()) {
+    if (
+      category &&
+      String(p.Category || "").toLowerCase() !== category.toLowerCase()
+    ) {
       return false;
     }
 
@@ -166,47 +200,40 @@ function renderProperties() {
   empty.classList.toggle("hidden", properties.length > 0);
 
   properties.forEach(p => {
+
     const card = document.createElement("article");
     card.className = "property-card";
 
+    const url = getImageUrl(p.ImageURL);
 
-function getImageUrl(value) {const url = getImageUrl(p.ImageURL);
-
-const image = url
-  ? `<div class="property-image">
-       <img src="${safe(url)}"
-            alt="${safe(propertyTitle(p))}"
-            loading="lazy">
-       <span class="property-tag">
-         ${safe(p.Category || "Property")}
-       </span>
-     </div>`
-  : `<div class="property-image placeholder">
-       ⌂
-       <span class="property-tag">
-         ${safe(p.Category || "Property")}
-       </span>
-     </div>`;
-}
-
-
-    const image = validImage
+    const image = url
       ? `<div class="property-image">
-           <img src="${safe(url)}" alt="${safe(propertyTitle(p))}" loading="lazy">
-           <span class="property-tag">${safe(p.Category || "Property")}</span>
+           <img src="${safe(url)}"
+                alt="${safe(propertyTitle(p))}"
+                loading="lazy">
+           <span class="property-tag">
+             ${safe(p.Category || "Property")}
+           </span>
          </div>`
       : `<div class="property-image placeholder">
            ⌂
-           <span class="property-tag">${safe(p.Category || "Property")}</span>
+           <span class="property-tag">
+             ${safe(p.Category || "Property")}
+           </span>
          </div>`;
 
     card.innerHTML = `
       ${image}
 
       <div class="property-body">
-        <div class="property-price">${priceText(p.Price)}</div>
 
-        <h3 class="property-title">${safe(propertyTitle(p))}</h3>
+        <div class="property-price">
+          ${priceText(p.Price)}
+        </div>
+
+        <h3 class="property-title">
+          ${safe(propertyTitle(p))}
+        </h3>
 
         <p class="property-location">
           ⌖ ${safe([p.Area,p.City].filter(Boolean).join(", "))}
@@ -222,16 +249,29 @@ const image = url
           <span>VIEW DETAILS ↗</span>
           <span>#${safe(p.PropertyID)}</span>
         </div>
+
       </div>
     `;
 
+    // Handle image loading errors
+    const propertyImg = card.querySelector(".property-image img");
+
+    if (propertyImg) {
+      propertyImg.onerror = function() {
+        this.parentElement.classList.add("placeholder");
+        this.remove();
+      };
+    }
+
     card.addEventListener("click", () => openDetails(p));
+
     list.appendChild(card);
   });
 }
 
 // Show complete property information
 function openDetails(p) {
+
   const fields = [
     ["Property ID", p.PropertyID],
     ["Category", p.Category],
@@ -254,9 +294,13 @@ function openDetails(p) {
   document.getElementById("propertyDetails").innerHTML = `
     <span class="eyebrow dark">PROPERTY DETAILS</span>
 
-    <h2 class="detail-title">${safe(propertyTitle(p))}</h2>
+    <h2 class="detail-title">
+      ${safe(propertyTitle(p))}
+    </h2>
 
-    <div class="detail-price">${priceText(p.Price)}</div>
+    <div class="detail-price">
+      ${priceText(p.Price)}
+    </div>
 
     <p class="property-location">
       ⌖ ${safe([p.Area,p.City].filter(Boolean).join(", "))}
@@ -290,8 +334,9 @@ function openDetails(p) {
   };
 }
 
-// Open prefilled Google Form
+// Open Google Form
 async function getEnquiry(p) {
+
   const button = document.getElementById("enquiryBtn");
 
   button.disabled = true;
@@ -310,6 +355,7 @@ async function getEnquiry(p) {
     window.location.assign(response.formUrl);
 
   } catch(error) {
+
     showToast(error.message);
 
     button.disabled = false;
@@ -319,6 +365,7 @@ async function getEnquiry(p) {
 
 // Close popup
 function closeModal() {
+
   const modal = document.getElementById("detailModal");
 
   modal.classList.remove("show");
@@ -328,19 +375,23 @@ function closeModal() {
 document.getElementById("closeModal").onclick = closeModal;
 
 document.getElementById("detailModal").onclick = event => {
-  if (event.target.id === "detailModal") closeModal();
+  if (event.target.id === "detailModal") {
+    closeModal();
+  }
 };
 
 // Search button
 document.getElementById("searchBtn").onclick = () => {
+
   renderProperties();
 
   document.getElementById("properties")
-    .scrollIntoView({behavior: "smooth"});
+    .scrollIntoView({ behavior: "smooth" });
 };
 
 // Category tabs
 document.querySelectorAll("[data-filter]").forEach(button => {
+
   button.addEventListener("click", () => {
 
     const category = button.dataset.filter;
@@ -357,7 +408,9 @@ document.querySelectorAll("[data-filter]").forEach(button => {
 
 // Navbar filters
 document.querySelectorAll("[data-category]").forEach(link => {
+
   link.addEventListener("click", () => {
+
     document.getElementById("category").value =
       link.dataset.category;
 
@@ -369,7 +422,8 @@ document.querySelectorAll("[data-category]").forEach(link => {
 
 // Reset search
 document.getElementById("resetBtn").onclick = () => {
-  ["category","location","minPrice","maxPrice"].forEach(id => {
+
+  ["category", "location", "minPrice", "maxPrice"].forEach(id => {
     document.getElementById(id).value = "";
   });
 
@@ -394,12 +448,15 @@ document.getElementById("dealerContact").href =
 
 // Notifications
 function showToast(message) {
+
   const toast = document.getElementById("toast");
 
   toast.textContent = message;
   toast.classList.add("show");
 
-  setTimeout(() => toast.classList.remove("show"), 3500);
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3500);
 }
 
 // Start website
