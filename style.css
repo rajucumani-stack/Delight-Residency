@@ -398,8 +398,8 @@ button {
 .about-visual img {
   position: absolute;
   inset: 0;
-  width: 95%;
-  height: 95%;
+  width: 90%;
+  height: 90%;
   object-fit: cover;
 }
 
