@@ -220,16 +220,26 @@ button { cursor: pointer; }
 }
 
 .property-image {
-  height: 215px;
+  height: 190px;
   position: relative;
   background: linear-gradient(135deg,#252525,#74634a);
 }
 
 .property-image img {
   height: 100%;
-  width: 100%;
+  width: 190px;
   object-fit: cover;
+  display: block;
 }
+
+@media (max-width: 600px) {
+  .property-image {
+    height: 160px;
+  }
+
+  .property-image img {
+    height: 160px;
+  }
 
 .property-image.placeholder {
   display: grid;
