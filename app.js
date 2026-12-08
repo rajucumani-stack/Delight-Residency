@@ -72,7 +72,7 @@ function apiRequest(params) {
 function propertyTitle(p) {
   const bhk = p.BHK ? `${p.BHK}BHK` : "";
   return [
-    p.BHK,
+    bhk,
     p.PropertyType
   ].filter(Boolean).join(" ") || "Residential Property";
 }
@@ -238,6 +238,10 @@ function renderProperties() {
 
         <p class="property-location">
           ⌖ ${safe([p.Area,p.City].filter(Boolean).join(", "))}
+        </p>
+
+        <p class="detail-description">
+          ${safe(p.Description || "Contact our dealer for more information.")}
         </p>
 
         <div class="property-meta">
