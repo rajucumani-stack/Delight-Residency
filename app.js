@@ -271,16 +271,26 @@ function renderProperties() {
 
 // Show complete property information
 
+
 function openDetails(p) {
 
   const fields = [
     ["Property ID", p.PropertyID],
     ["Category", p.Category],
-    ["Type", p.PropertyType],
+    ["Property Type", p.PropertyType],
     ["BHK", p.BHK],
+    ["Price", priceText(p.Price)],
     ["City", p.City],
     ["Area", p.Area],
     ["Area Size", p.AreaSize],
+    ["Description", p.Description]
+  ].filter(item => item[1] !== undefined && item[1] !== "");
+
+  // Main property photo
+  const mainImage = getImageUrl(p.ImageURL);
+
+  // Room-wise photos
+  const photoFields = [
     ["Main Door", p.MainDoor],
     ["Hall", p.Hall],
     ["Bedroom 1", p.Bedroom1],
@@ -290,9 +300,20 @@ function openDetails(p) {
     ["Bathroom 1", p.Bathroom1],
     ["Bathroom 2", p.Bathroom2],
     ["Balcony", p.Balcony]
-  ].filter(item => item[1] !== undefined && item[1] !== "");
+  ];
 
-  const imageUrl = getImageUrl(p.ImageURL);
+  const photoGallery = photoFields
+    .filter(([name, url]) => getImageUrl(url))
+    .map(([name, url]) => `
+      <div class="room-photo">
+        <img
+          src="${safe(getImageUrl(url))}"
+          alt="${safe(name)}"
+          loading="lazy"
+        >
+        <h4>${safe(name)}</h4>
+      </div>
+    `).join("");
 
   document.getElementById("propertyDetails").innerHTML = `
 
@@ -306,22 +327,30 @@ function openDetails(p) {
       ${priceText(p.Price)}
     </div>
 
-    ${imageUrl ? `
-      <div class="detail-image">
+    <p class="property-location">
+      ⌖ ${safe([p.Area, p.City].filter(Boolean).join(", "))}
+    </p>
+
+    ${mainImage ? `
+      <div class="main-property-photo">
         <img
-          src="${safe(imageUrl)}"
-          alt="${safe(propertyTitle(p))}"
-          onerror="this.parentElement.style.display='none'"
+          src="${safe(mainImage)}"
+          alt="Main Property Photo"
         >
+        <span>MAIN PROPERTY PHOTO</span>
       </div>
     ` : ""}
 
-    <p class="property-location">
-      ⌖ ${safe([p.Area,p.City].filter(Boolean).join(", "))}
-    </p>
+    <h3 class="gallery-heading">Property Photo Gallery</h3>
+
+    <div class="room-gallery">
+      ${photoGallery || "<p>No room photos available.</p>"}
+    </div>
+
+    <h3 class="gallery-heading">Property Information</h3>
 
     <div class="detail-table">
-      ${fields.map(([label,value]) => `
+      ${fields.map(([label, value]) => `
         <div class="detail-item">
           <small>${safe(label)}</small>
           <strong>${safe(value)}</strong>
@@ -329,14 +358,19 @@ function openDetails(p) {
       `).join("")}
     </div>
 
-    <p class="detail-description">
-      ${safe(p.Description || "Contact our dealer for more information.")}
-    </p>
-
     <button class="enquiry-button" id="enquiryBtn">
       SEND ENQUIRY ↗
     </button>
   `;
+
+  // Hide broken images
+  document.querySelectorAll(
+    "#propertyDetails img"
+  ).forEach(img => {
+    img.onerror = function() {
+      this.parentElement.style.display = "none";
+    };
+  });
 
   const modal = document.getElementById("detailModal");
 
