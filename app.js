@@ -17,7 +17,7 @@ function safe(value) {
   })[c]);
 }
 
-// Connect with Google Apps Script
+// Google Apps Script API
 function apiRequest(params) {
   return new Promise((resolve, reject) => {
 
@@ -68,21 +68,26 @@ function apiRequest(params) {
   });
 }
 
-// Format property name
+// Property title: 2BHK Flat
 function propertyTitle(p) {
-  const bhk = p.BHK ? `${p.BHK}BHK` : "";
+  const bhk = String(p.BHK || "").trim();
+
+  const formattedBHK = bhk
+    ? (/BHK/i.test(bhk) ? bhk.toUpperCase() : bhk + "BHK")
+    : "";
+
   return [
-    bhk,
+    formattedBHK,
     p.PropertyType
   ].filter(Boolean).join(" ") || "Residential Property";
 }
 
-// Format price
+// Price format
 function priceText(value) {
   return value ? "₹ " + safe(value) : "Price on request";
 }
 
-// Convert price to number
+// Numeric price
 function numericPrice(value) {
   const number = Number(
     String(value || "").replace(/[₹,\s]/g, "")
@@ -91,30 +96,32 @@ function numericPrice(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-// Convert image URL
+// Convert Google Drive image URL
 function getImageUrl(value) {
   const url = String(value || "").trim();
 
   if (!url) return "";
 
-  // Google Drive file link
+  // Google Drive file/d/ID
   let match = url.match(
     /drive\.google\.com\/file\/d\/([^/?]+)/
   );
 
-  // Google Drive open link
+  // Google Drive thumbnail?id=ID or open?id=ID
   if (!match) {
-    match = url.match(
-      /drive\.google\.com\/open\?id=([^&]+)/
-    );
+    match = url.match(/[?&]id=([^&]+)/);
   }
 
-  // Google Drive image URL
+  // Google Drive uc?id=ID
+  if (!match) {
+    match = url.match(/drive\.google\.com\/uc\?.*id=([^&]+)/);
+  }
+
   if (match) {
-    return "https://drive.google.com/uc?export=view&id=" + match[1];
+    return "https://drive.google.com/thumbnail?id=" +
+      match[1] + "&sz=w1200";
   }
 
-  // Direct HTTPS image URL
   if (/^https:\/\//i.test(url)) {
     return url;
   }
@@ -122,7 +129,7 @@ function getImageUrl(value) {
   return "";
 }
 
-// Load all properties
+// Load properties
 async function loadProperties() {
   const loading = document.getElementById("loading");
 
@@ -143,11 +150,13 @@ async function loadProperties() {
 
   } catch(error) {
     loading.textContent = error.message;
+    loading.style.display = "block";
   }
 }
 
-// Search properties
+// Filter properties
 function filteredProperties() {
+
   const category = document.getElementById("category").value;
 
   const location = document.getElementById("location")
@@ -187,8 +196,9 @@ function filteredProperties() {
   });
 }
 
-// Display property cards
+// Render property cards
 function renderProperties() {
+
   const list = document.getElementById("propertyList");
   const empty = document.getElementById("noProperties");
   const loading = document.getElementById("loading");
@@ -209,9 +219,11 @@ function renderProperties() {
 
     const image = url
       ? `<div class="property-image">
-           <img src="${safe(url)}"
-                alt="${safe(propertyTitle(p))}"
-                loading="lazy">
+           <img
+             src="${safe(url)}"
+             alt="${safe(propertyTitle(p))}"
+             loading="lazy"
+           >
            <span class="property-tag">
              ${safe(p.Category || "Property")}
            </span>
@@ -237,10 +249,10 @@ function renderProperties() {
         </h3>
 
         <p class="property-location">
-          ⌖ ${safe([p.Area,p.City].filter(Boolean).join(", "))}
+          ⌖ ${safe([p.Area, p.City].filter(Boolean).join(", "))}
         </p>
 
-        <p class="detail-description">
+        <p class="card-description">
           ${safe(p.Description || "Contact our dealer for more information.")}
         </p>
 
@@ -258,7 +270,6 @@ function renderProperties() {
       </div>
     `;
 
-    // Handle image loading errors
     const propertyImg = card.querySelector(".property-image img");
 
     if (propertyImg) {
@@ -274,27 +285,25 @@ function renderProperties() {
   });
 }
 
-// Show complete property information
-
-
+// Show property details and room photos
 function openDetails(p) {
 
   const fields = [
     ["Property ID", p.PropertyID],
     ["Category", p.Category],
     ["Property Type", p.PropertyType],
-    ["BHK", p.BHK],
+    ["BHK", p.BHK ? p.BHK + " BHK" : ""],
     ["Price", priceText(p.Price)],
     ["City", p.City],
     ["Area", p.Area],
     ["Area Size", p.AreaSize],
-    ["Description", p.Description]
+    ["Status", p.Status]
   ].filter(item => item[1] !== undefined && item[1] !== "");
 
-  // Main property photo
+  // Main photo
   const mainImage = getImageUrl(p.ImageURL);
 
-  // Room-wise photos
+  // Individual room photos
   const photoFields = [
     ["Main Door", p.MainDoor],
     ["Hall", p.Hall],
@@ -363,15 +372,19 @@ function openDetails(p) {
       `).join("")}
     </div>
 
+    <h3 class="gallery-heading">Description</h3>
+
+    <p class="detail-description">
+      ${safe(p.Description || "Contact our dealer for more information.")}
+    </p>
+
     <button class="enquiry-button" id="enquiryBtn">
       SEND ENQUIRY ↗
     </button>
   `;
 
-  // Hide broken images
-  document.querySelectorAll(
-    "#propertyDetails img"
-  ).forEach(img => {
+  // Handle broken images
+  document.querySelectorAll("#propertyDetails img").forEach(img => {
     img.onerror = function() {
       this.parentElement.style.display = "none";
     };
@@ -387,7 +400,7 @@ function openDetails(p) {
   };
 }
 
-// Open Google Form
+// Google Form enquiry
 async function getEnquiry(p) {
 
   const button = document.getElementById("enquiryBtn");
@@ -416,7 +429,7 @@ async function getEnquiry(p) {
   }
 }
 
-// Close popup
+// Close modal
 function closeModal() {
 
   const modal = document.getElementById("detailModal");
@@ -433,7 +446,7 @@ document.getElementById("detailModal").onclick = event => {
   }
 };
 
-// Search button
+// Search
 document.getElementById("searchBtn").onclick = () => {
 
   renderProperties();
@@ -442,7 +455,7 @@ document.getElementById("searchBtn").onclick = () => {
     .scrollIntoView({ behavior: "smooth" });
 };
 
-// Category tabs
+// Category filters
 document.querySelectorAll("[data-filter]").forEach(button => {
 
   button.addEventListener("click", () => {
@@ -492,14 +505,14 @@ document.getElementById("menuToggle").onclick = () => {
   document.getElementById("navigation").classList.toggle("open");
 };
 
-// Dealer contact
+// Dealer WhatsApp
 document.getElementById("dealerContact").href =
   "https://wa.me/" + CONFIG.DEALER_WHATSAPP +
   "?text=" + encodeURIComponent(
     "Hello, I am interested in properties at Delight Residency Flat."
   );
 
-// Notifications
+// Toast notification
 function showToast(message) {
 
   const toast = document.getElementById("toast");
