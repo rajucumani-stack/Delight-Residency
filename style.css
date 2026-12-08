@@ -492,4 +492,84 @@ footer small { font-size: 10px; }
     height: 230px;
   }
 }
+
+
+/* Main Property Photo */
+
+.main-property-photo {
+  width: 100%;
+  margin: 25px 0;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.main-property-photo img {
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  display: block;
+}
+
+.main-property-photo span {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+/* Room Gallery */
+
+.gallery-heading {
+  margin: 28px 0 16px;
+  font-size: 21px;
+  color: #222;
+}
+
+.room-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.room-photo {
+  background: #f5f3ef;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.room-photo img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.room-photo h4 {
+  margin: 0;
+  padding: 13px;
+  font-size: 15px;
+  color: #222;
+}
+
+@media(max-width: 600px) {
+  .room-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .room-photo img {
+    height: 220px;
+  }
+
+  .main-property-photo img {
+    height: 240px;
+  }
+}
+
 }
