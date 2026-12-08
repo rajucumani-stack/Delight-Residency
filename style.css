@@ -470,4 +470,43 @@ footer small { font-size: 10px; }
   .about-visual span { font-size: 120px; }
 
   .section { padding: 60px 6%; }
+
+  
+.bottom-search {
+  padding: 70px 7%;
+  background: #f7f5f0;
+}
+
+.bottom-search .search-panel {
+  margin-top: 30px;
+  position: relative;
+  display: flex;
+  gap: 15px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.bottom-search .field {
+  flex: 1;
+  min-width: 150px;
+}
+
+.bottom-search .gold-button {
+  min-height: 50px;
+}
+
+@media (max-width: 768px) {
+  .bottom-search {
+    padding: 45px 5%;
+  }
+
+  .bottom-search .field {
+    flex: 1 1 100%;
+  }
+
+  .bottom-search .gold-button {
+    width: 100%;
+  }
+}
+
 }
