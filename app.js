@@ -70,10 +70,11 @@ function apiRequest(params) {
 
 // Format property name
 function propertyTitle(p) {
+  const bhk = p.BHK ? `${p.BHK}BHK` : "";
   return [
     p.BHK,
     p.PropertyType
-  ].filter(Boolean).join(" ") || "Residential Flat";
+  ].filter(Boolean).join(" ") || "Residential Property";
 }
 
 // Format price
