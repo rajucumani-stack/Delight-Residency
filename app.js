@@ -169,8 +169,26 @@ function renderProperties() {
     const card = document.createElement("article");
     card.className = "property-card";
 
-    const url = String(p.ImageURL || "").trim();
-    const validImage = /^https:\/\/[^ ]+$/i.test(url);
+
+function getImageUrl(value) {const url = getImageUrl(p.ImageURL);
+
+const image = url
+  ? `<div class="property-image">
+       <img src="${safe(url)}"
+            alt="${safe(propertyTitle(p))}"
+            loading="lazy">
+       <span class="property-tag">
+         ${safe(p.Category || "Property")}
+       </span>
+     </div>`
+  : `<div class="property-image placeholder">
+       ⌂
+       <span class="property-tag">
+         ${safe(p.Category || "Property")}
+       </span>
+     </div>`;
+}
+
 
     const image = validImage
       ? `<div class="property-image">
